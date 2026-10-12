@@ -71,6 +71,46 @@ main{
     left:-100px;
 }
 
+/* Game over: cartas bloqueadas */
 #boss-cartas.bloqueado .carta-boss {
     cursor: not-allowed;
+}
+
+#boss-cartas.bloqueado .carta-boss:not(.ok):not(.fail) {
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+
+/* Drag and drop */
+.carta-boss {
+    cursor: grab;
+}
+
+.carta-boss.arrastrando {
+    opacity: 0.4;
+}
+
+/* Huecos donde se sueltan los bosses */
+.hueco {
+    flex: 1;
+    aspect-ratio: 3 / 4;
+    border: 3px dashed #adb5bd;
+    border-radius: .5rem;
+    overflow: hidden;
+}
+
+.hueco.zona-drop {
+    border-color: #0d6efd;
+    background-color: rgba(13, 110, 253, .1);
+}
+
+.hueco .carta-boss {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+}
+
+.carta-boss.ok,
+.carta-boss.fail {
+    cursor: default;
 }

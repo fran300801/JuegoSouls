@@ -26,6 +26,8 @@ const btnConfigJuego = () => {
         imgJuego.src = `assets/juegos/${juegoSeleccionado}.webp`
         imgJuego.classList.add('img-fluid')
         divCaratula.append(imgJuego)
+
+        crearHuecos()
     })
 }
 
@@ -44,29 +46,89 @@ const btnConfigBoss = () => {
         const imgBoss = document.createElement('img')
         imgBoss.src = `assets/jefes/${boss}.webp`
         imgBoss.classList.add('img-fluid')
+        imgBoss.draggable = false   // que arrastre la carta, no la imagen
 
         divBoss.append(imgBoss)
-        divBoss.addEventListener('mouseup', seleccionaBoss)
+        divBoss.draggable = true
+        divBoss.addEventListener('dragstart', empiezaArrastre)
+        divBoss.addEventListener('dragend', terminaArrastre)
         divBosses.appendChild(divBoss)
     })
 }
 
-const seleccionaBoss = (e) => {
-    if (vidasRestantes <= 0) return   // sin vidas: no se puede adivinar
+let cartaArrastrada = null
 
+const empiezaArrastre = (e) => {
     const carta = e.currentTarget
+
+    // partida terminada o carta ya resuelta: no se puede arrastrar
+    if (partidaTerminada() || carta.classList.contains('ok') || carta.classList.contains('fail')) {
+        e.preventDefault()
+        return
+    }
+
+    cartaArrastrada = carta
+    e.dataTransfer.effectAllowed = 'move'
+    carta.classList.add('arrastrando')
+}
+
+const terminaArrastre = (e) => {
+    e.currentTarget.classList.remove('arrastrando')
+    cartaArrastrada = null
+}
+
+const puedeSoltar = (hueco) =>
+    cartaArrastrada !== null &&
+    !partidaTerminada() &&
+    juegoSeleccionado &&
+    !hueco.hasChildNodes()          // hueco libre
+
+const crearHuecos = () => {
+    const contHuecos = document.querySelector('#huecos')
+    contHuecos.replaceChildren()
+
+    for (let i = 0; i < NBOSSESPJUEGO; i++) {
+        const hueco = document.createElement('div')
+        hueco.classList.add('hueco')
+
+        // sin preventDefault en dragover, el navegador no dispara drop
+        hueco.addEventListener('dragover', (e) => {
+            if (!puedeSoltar(hueco)) return
+            e.preventDefault()
+            hueco.classList.add('zona-drop')
+        })
+
+        hueco.addEventListener('dragleave', () => {
+            hueco.classList.remove('zona-drop')
+        })
+
+        hueco.addEventListener('drop', (e) => {
+            e.preventDefault()
+            hueco.classList.remove('zona-drop')
+            if (!puedeSoltar(hueco)) return
+            evaluaBoss(cartaArrastrada, hueco)
+        })
+
+        contHuecos.appendChild(hueco)
+    }
+}
+
+const evaluaBoss = (carta, hueco) => {
     if (carta.classList.contains('ok') || carta.classList.contains('fail'))
         return
 
     const img = carta.querySelector('img')
     const nombreBoss = img.src.split('/').pop().split('.')[0]   // "01J01"
-    
+
     if (esBossDelJuego(nombreBoss, juegoSeleccionado)) {
-        carta.classList.add('ok');
+        carta.classList.add('ok')
+        hueco.appendChild(carta)          // se queda colocada en el hueco
+        if (haGanado()) bloquearCartas()  // 3 aciertos: se apagan las demás
     } else {
-        carta.classList.add('fail');
+        carta.classList.add('fail')       // se queda en la zona de bosses, marcada en rojo
         bajarVidas()
     }
+    carta.draggable = false               // ya resuelta, no se vuelve a arrastrar
 }
 
 const getJuegosDeck = () => {
@@ -100,13 +162,22 @@ const esBossDelJuego = (boss, juego) => boss.substring(2) === juego
 let vidasRestantes = VIDAS;
 const vidas = document.querySelectorAll('.vida');
 
+const haGanado = () =>
+    document.querySelectorAll('.hueco .ok').length === NBOSSESPJUEGO
+
+const partidaTerminada = () => vidasRestantes <= 0 || haGanado()
+
+const bloquearCartas = () => {
+    document.querySelector('#boss-cartas').classList.add('bloqueado')
+}
+
 const bajarVidas = () => {
     if (vidasRestantes > 0) {
         vidasRestantes--
         vidas[vidasRestantes].src = 'assets/vidas/empty_heart.webp'
 
         if (vidasRestantes === 0) {
-            document.querySelector('#boss-cartas').classList.add('bloqueado')
+            bloquearCartas()   // game over
         }
     }
 }
