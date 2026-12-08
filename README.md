@@ -1,6 +1,6 @@
 # Dark Souls Boss Challenge
 
-Aplicación web interactiva desarrollada con **Vite, JavaScript, HTML5 y CSS3**, en la que el jugador debe identificar a qué videojuego de la saga Souls pertenece cada jefe mediante un sistema de **Drag & Drop**.
+Aplicación web interactiva desarrollada con **JavaScript, HTML5 y CSS3**, en la que el jugador debe identificar a qué videojuego de la saga Souls pertenece cada jefe mediante un sistema de **Drag & Drop**.
 
 El objetivo es poner a prueba los conocimientos sobre la saga, identificando correctamente a los jefes y gestionando un número limitado de vidas.
 
@@ -22,7 +22,6 @@ El objetivo es poner a prueba los conocimientos sobre la saga, identificando cor
 | HTML5 | Estructura de la aplicación |
 | CSS3 | Estilos y diseño visual |
 | JavaScript | Lógica del juego y manipulación del DOM |
-| Vite | Entorno de desarrollo |
 | Bootstrap 5 | Componentes y estilos |
 | Underscore.js | Aleatorización de las cartas |
 | HTML5 Drag & Drop API | Funcionalidad de arrastrar y soltar |
@@ -70,17 +69,6 @@ Accede al directorio:
 cd JuegoSouls
 ```
 
-Instala las dependencias:
-
-```bash
-npm install
-```
-
-Inicia el servidor de desarrollo de Vite:
-
-```bash
-npm run dev
-```
 
 Abre la dirección local que proporciona Vite en el navegador.
 
